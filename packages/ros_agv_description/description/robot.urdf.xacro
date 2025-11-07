@@ -3,4 +3,7 @@
     <xacro:include filename="robot_core.xacro" />
     <xacro:include filename="gazebo_control.xacro" />
     <xacro:include filename="lidar.xacro" />
+    <xacro:include filename="forklift.xacro" />
+    <xacro:include filename="dual_lidars.xacro" />
+    <xacro:include filename="cameras.xacro" />
 </robot>
