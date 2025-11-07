@@ -1,31 +1,71 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 30
+    use_sim_time: true
 
-joint_state_controller:
-  type: joint_state_controller/JointStateController
-  publish_rate: 50
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
 
-mobile_base_controller:
-    type: diff_drive_controller/DiffDriveController
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    forklift_controller:
+      type: position_controllers/JointGroupPositionController
+
+joint_state_broadcaster:
+  ros__parameters:
     publish_rate: 50
 
-    left_wheel: 'left_wheel_joint'
-    right_wheel: 'right_wheel_joint'
+diff_drive_controller:
+  ros__parameters:
+    publish_rate: 50.0
 
-    pose_covariance_diagonal : [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
-    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 1000.0]
+    left_wheel_names: ['left_wheel_joint']
+    right_wheel_names: ['right_wheel_joint']
 
-    # Wheel separation and radius
-    wheel_separation : 0.1642
-    wheel_radius : 0.033
+    wheel_separation: 0.35
+    wheel_radius: 0.05
 
-    # Top level frame (link) of the robot description
+    use_stamped_vel: false
+
+    # Odometry settings
+    odom_frame_id: odom
     base_frame_id: base_link
+    pose_covariance_diagonal: [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]
+    twist_covariance_diagonal: [0.001, 0.001, 0.0, 0.0, 0.0, 0.01]
 
-    linear:
-      x:
-        has_velocity_limits    : true
-        max_velocity           : 0.4   # m/s
-    angular:
-      z:
-        has_velocity_limits    : true
-        max_velocity           : 8.0   # rad/s
-      
+    open_loop: false
+    enable_odom_tf: true
+
+    cmd_vel_timeout: 0.5
+    publish_limited_velocity: true
+    velocity_rolling_window_size: 10
+
+    # Velocity and acceleration limits
+    linear.x.has_velocity_limits: true
+    linear.x.has_acceleration_limits: true
+    linear.x.has_jerk_limits: false
+    linear.x.max_velocity: 0.5
+    linear.x.min_velocity: -0.5
+    linear.x.max_acceleration: 1.0
+    linear.x.min_acceleration: -1.0
+
+    angular.z.has_velocity_limits: true
+    angular.z.has_acceleration_limits: true
+    angular.z.has_jerk_limits: false
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
+    angular.z.max_acceleration: 1.5
+    angular.z.min_acceleration: -1.5
+
+forklift_controller:
+  ros__parameters:
+    joints:
+      - forklift_lift_joint
+
+    command_interfaces:
+      - position
+
+    state_interfaces:
+      - position
+      - velocity

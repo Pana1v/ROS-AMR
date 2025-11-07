@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="inertial_macros.xacro"/>
+
+    <!-- Forklift Base (Fixed to Chassis) -->
+    <joint name="forklift_base_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="forklift_base"/>
+        <origin xyz="0.3 0 0.15" rpy="0 0 0"/>
+    </joint>
+
+    <link name="forklift_base">
+        <visual>
+            <origin xyz="0 0 0.15"/>
+            <geometry>
+                <box size="0.05 0.25 0.3"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0.15"/>
+            <geometry>
+                <box size="0.05 0.25 0.3"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_box mass="2.0" x="0.05" y="0.25" z="0.3">
+            <origin xyz="0 0 0.15" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <gazebo reference="forklift_base">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <!-- Forklift Carriage (Prismatic Joint - Moves in Z axis) -->
+    <joint name="forklift_lift_joint" type="prismatic">
+        <parent link="forklift_base"/>
+        <child link="forklift_carriage"/>
+        <origin xyz="0 0 0.1" rpy="0 0 0"/>
+        <axis xyz="0 0 1"/>
+        <limit lower="0.0" upper="0.5" effort="100.0" velocity="0.2"/>
+    </joint>
+
+    <link name="forklift_carriage">
+        <visual>
+            <origin xyz="0 0 0"/>
+            <geometry>
+                <box size="0.04 0.24 0.05"/>
+            </geometry>
+            <material name="blue"/>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0"/>
+            <geometry>
+                <box size="0.04 0.24 0.05"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_box mass="0.5" x="0.04" y="0.24" z="0.05">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <gazebo reference="forklift_carriage">
+        <material>Gazebo/Blue</material>
+    </gazebo>
+
+    <!-- Forklift Forks -->
+    <joint name="forklift_fork_left_joint" type="fixed">
+        <parent link="forklift_carriage"/>
+        <child link="forklift_fork_left"/>
+        <origin xyz="0.06 0.08 -0.01" rpy="0 0 0"/>
+    </joint>
+
+    <link name="forklift_fork_left">
+        <visual>
+            <origin xyz="0.075 0 0"/>
+            <geometry>
+                <box size="0.15 0.03 0.02"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
+        <collision>
+            <origin xyz="0.075 0 0"/>
+            <geometry>
+                <box size="0.15 0.03 0.02"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_box mass="0.2" x="0.15" y="0.03" z="0.02">
+            <origin xyz="0.075 0 0" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <gazebo reference="forklift_fork_left">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <joint name="forklift_fork_right_joint" type="fixed">
+        <parent link="forklift_carriage"/>
+        <child link="forklift_fork_right"/>
+        <origin xyz="0.06 -0.08 -0.01" rpy="0 0 0"/>
+    </joint>
+
+    <link name="forklift_fork_right">
+        <visual>
+            <origin xyz="0.075 0 0"/>
+            <geometry>
+                <box size="0.15 0.03 0.02"/>
+            </geometry>
+            <material name="orange"/>
+        </visual>
+        <collision>
+            <origin xyz="0.075 0 0"/>
+            <geometry>
+                <box size="0.15 0.03 0.02"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_box mass="0.2" x="0.15" y="0.03" z="0.02">
+            <origin xyz="0.075 0 0" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <gazebo reference="forklift_fork_right">
+        <material>Gazebo/Orange</material>
+    </gazebo>
+
+    <!-- Forklift Joint Transmission for ros2_control -->
+    <transmission name="forklift_lift_transmission">
+        <type>transmission_interface/SimpleTransmission</type>
+        <joint name="forklift_lift_joint">
+            <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+        </joint>
+        <actuator name="forklift_lift_motor">
+            <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+            <mechanicalReduction>1</mechanicalReduction>
+        </actuator>
+    </transmission>
+
+</robot>

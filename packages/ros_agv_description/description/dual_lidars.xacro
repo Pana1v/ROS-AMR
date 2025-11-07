@@ -1,0 +1,154 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Left Front Diagonal LIDAR -->
+    <joint name="lidar_left_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="lidar_left"/>
+        <!-- Position at front-left diagonal bottom corner -->
+        <origin xyz="0.25 0.15 0.02" rpy="0 0 0.785398"/>  <!-- 45 degrees rotation -->
+    </joint>
+
+    <link name="lidar_left">
+        <visual>
+            <geometry>
+                <cylinder radius="0.03" length="0.03"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+        <collision>
+            <geometry>
+                <cylinder radius="0.03" length="0.03"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_cylinder mass="0.08" length="0.03" radius="0.03">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:inertial_cylinder>
+    </link>
+
+    <gazebo reference="lidar_left">
+        <material>Gazebo/Black</material>
+    </gazebo>
+
+    <!-- Left LIDAR Frame -->
+    <joint name="lidar_left_frame_joint" type="fixed">
+        <parent link="lidar_left"/>
+        <child link="lidar_left_frame"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="lidar_left_frame"/>
+
+    <!-- Left LIDAR Sensor -->
+    <gazebo reference="lidar_left_frame">
+        <sensor name="lidar_left_sensor" type="ray">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>10</update_rate>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>360</samples>
+                        <resolution>1</resolution>
+                        <min_angle>-3.14159</min_angle>
+                        <max_angle>3.14159</max_angle>
+                    </horizontal>
+                </scan>
+                <range>
+                    <min>0.12</min>
+                    <max>12.0</max>
+                    <resolution>0.015</resolution>
+                </range>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>0.01</stddev>
+                </noise>
+            </ray>
+            <plugin name="lidar_left_controller" filename="libgazebo_ros_ray_sensor.so">
+                <ros>
+                    <namespace>/</namespace>
+                    <remapping>~/out:=scan_left</remapping>
+                </ros>
+                <output_type>sensor_msgs/LaserScan</output_type>
+                <frame_name>lidar_left_frame</frame_name>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+    <!-- Right Front Diagonal LIDAR -->
+    <joint name="lidar_right_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="lidar_right"/>
+        <!-- Position at front-right diagonal bottom corner -->
+        <origin xyz="0.25 -0.15 0.02" rpy="0 0 -0.785398"/>  <!-- -45 degrees rotation -->
+    </joint>
+
+    <link name="lidar_right">
+        <visual>
+            <geometry>
+                <cylinder radius="0.03" length="0.03"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+        <collision>
+            <geometry>
+                <cylinder radius="0.03" length="0.03"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_cylinder mass="0.08" length="0.03" radius="0.03">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:inertial_cylinder>
+    </link>
+
+    <gazebo reference="lidar_right">
+        <material>Gazebo/Black</material>
+    </gazebo>
+
+    <!-- Right LIDAR Frame -->
+    <joint name="lidar_right_frame_joint" type="fixed">
+        <parent link="lidar_right"/>
+        <child link="lidar_right_frame"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="lidar_right_frame"/>
+
+    <!-- Right LIDAR Sensor -->
+    <gazebo reference="lidar_right_frame">
+        <sensor name="lidar_right_sensor" type="ray">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>10</update_rate>
+            <ray>
+                <scan>
+                    <horizontal>
+                        <samples>360</samples>
+                        <resolution>1</resolution>
+                        <min_angle>-3.14159</min_angle>
+                        <max_angle>3.14159</max_angle>
+                    </horizontal>
+                </scan>
+                <range>
+                    <min>0.12</min>
+                    <max>12.0</max>
+                    <resolution>0.015</resolution>
+                </range>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>0.01</stddev>
+                </noise>
+            </ray>
+            <plugin name="lidar_right_controller" filename="libgazebo_ros_ray_sensor.so">
+                <ros>
+                    <namespace>/</namespace>
+                    <remapping>~/out:=scan_right</remapping>
+                </ros>
+                <output_type>sensor_msgs/LaserScan</output_type>
+                <frame_name>lidar_right_frame</frame_name>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+</robot>

@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- Regular Camera -->
+    <joint name="camera_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="camera_link"/>
+        <origin xyz="0.305 0 0.18" rpy="0 0 0"/>
+    </joint>
+
+    <link name="camera_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.03 0.08 0.03"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.03 0.08 0.03"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_box mass="0.05" x="0.03" y="0.08" z="0.03">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <gazebo reference="camera_link">
+        <material>Gazebo/Black</material>
+    </gazebo>
+
+    <!-- Camera Optical Frame -->
+    <joint name="camera_optical_joint" type="fixed">
+        <parent link="camera_link"/>
+        <child link="camera_link_optical"/>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+
+    <link name="camera_link_optical"/>
+
+    <!-- Camera Sensor Plugin -->
+    <gazebo reference="camera_link">
+        <sensor name="camera" type="camera">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>30</update_rate>
+            <camera>
+                <horizontal_fov>1.089</horizontal_fov>
+                <image>
+                    <width>1280</width>
+                    <height>720</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>0.05</near>
+                    <far>100</far>
+                </clip>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>0.007</stddev>
+                </noise>
+            </camera>
+            <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+                <ros>
+                    <namespace>/</namespace>
+                    <remapping>~/image_raw:=camera/image_raw</remapping>
+                    <remapping>~/camera_info:=camera/camera_info</remapping>
+                </ros>
+                <camera_name>camera</camera_name>
+                <frame_name>camera_link_optical</frame_name>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+    <!-- Fisheye Camera -->
+    <joint name="fisheye_camera_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="fisheye_camera_link"/>
+        <origin xyz="0.305 0 0.21" rpy="0 0 0"/>
+    </joint>
+
+    <link name="fisheye_camera_link">
+        <visual>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <sphere radius="0.02"/>
+            </geometry>
+            <material name="blue"/>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <sphere radius="0.02"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_sphere mass="0.03" radius="0.02">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:inertial_sphere>
+    </link>
+
+    <gazebo reference="fisheye_camera_link">
+        <material>Gazebo/Blue</material>
+    </gazebo>
+
+    <!-- Fisheye Camera Optical Frame -->
+    <joint name="fisheye_camera_optical_joint" type="fixed">
+        <parent link="fisheye_camera_link"/>
+        <child link="fisheye_camera_link_optical"/>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+
+    <link name="fisheye_camera_link_optical"/>
+
+    <!-- Fisheye Camera Sensor Plugin with Wide FOV -->
+    <gazebo reference="fisheye_camera_link">
+        <sensor name="fisheye_camera" type="wideanglecamera">
+            <pose>0 0 0 0 0 0</pose>
+            <visualize>true</visualize>
+            <update_rate>20</update_rate>
+            <camera>
+                <horizontal_fov>3.14159</horizontal_fov>  <!-- 180 degrees for fisheye -->
+                <image>
+                    <width>1280</width>
+                    <height>720</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>0.05</near>
+                    <far>100</far>
+                </clip>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>0.007</stddev>
+                </noise>
+                <lens>
+                    <type>stereographic</type>
+                    <scale_to_hfov>true</scale_to_hfov>
+                    <cutoff_angle>1.5708</cutoff_angle>
+                    <env_texture_size>512</env_texture_size>
+                </lens>
+            </camera>
+            <plugin name="fisheye_camera_controller" filename="libgazebo_ros_camera.so">
+                <ros>
+                    <namespace>/</namespace>
+                    <remapping>~/image_raw:=fisheye_camera/image_raw</remapping>
+                    <remapping>~/camera_info:=fisheye_camera/camera_info</remapping>
+                </ros>
+                <camera_name>fisheye_camera</camera_name>
+                <frame_name>fisheye_camera_link_optical</frame_name>
+                <hack_baseline>0.07</hack_baseline>
+            </plugin>
+        </sensor>
+    </gazebo>
+
+</robot>
